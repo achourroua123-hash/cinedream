@@ -1,196 +1,711 @@
-# 🎬 CinéDream — Plateforme de réservation de cinéma (full-stack + IA)
-
-Application complète de réservation de billets de cinéma, composée de
-**trois briques indépendantes** :
-
-```
-cinedream/
-├── frontend/     → Application Next.js (React) — interface utilisateur
-├── backend/      → API REST Node.js / Express — logique métier & base de données
-└── ml-service/   → Micro-service Python (Flask + scikit-learn) — recommandation de films par IA
-```
-
-Ce document est le point d'entrée du projet. Chaque dossier possède aussi son
-propre `README.md` avec le détail technique.
+#  CineDream
+## Plateforme intelligente de recommandation de films basée sur l'Intelligence Artificielle
 
 ---
 
-## 1. Architecture générale
+#  Présentation du projet
+
+**CineDream** est une plateforme web intelligente permettant aux utilisateurs de découvrir, rechercher et obtenir des recommandations personnalisées de films.
+
+L'objectif principal du projet est de proposer une expérience utilisateur moderne combinant :
+
+- Une interface web intuitive
+- Une gestion complète des films
+- Une base de données centralisée
+- Une API REST permettant la communication entre les services
+- Un système de recommandation intelligent basé sur le Machine Learning
+
+
+Le projet est développé selon une architecture moderne composée de trois grandes parties :
 
 ```
-┌─────────────────┐      HTTP       ┌──────────────────────┐      HTTP      ┌──────────────────────┐
-│   FRONTEND       │ ─────────────► │   BACKEND             │ ─────────────► │   ML-SERVICE          │
-│   Next.js/React  │ ◄───────────── │   Node.js / Express   │ ◄───────────── │   Python / Flask       │
-│   (port 3000)    │                │   (port 5000)         │                │   (port 8000)          │
-└─────────────────┘                └───────────┬──────────┘                └──────────────────────┘
-                                                 │
-                                                 ▼
-                                        ┌─────────────────┐
-                                        │   MongoDB        │
-                                        │   (films, users, │
-                                        │   réservations)   │
-                                        └─────────────────┘
+                 Utilisateur
+                     |
+                     |
+              Frontend Next.js
+                     |
+                     |
+              Backend API REST
+                     |
+          ---------------------
+          |                   |
+       MongoDB          Service IA Flask
+                            |
+                    Machine Learning
 ```
-
-- Le **frontend** peut fonctionner **seul**, en utilisant ses propres API
-  Routes Next.js (`pages/api/*`, qui parlent directement à MongoDB). C'est le
-  mode par défaut, pratique pour développer/tester rapidement.
-- Le **backend Node/Express** est une API REST **complète et autonome**,
-  pensée pour un contexte "professionnel" où le frontend et le backend sont
-  déployés séparément (ex: frontend sur Vercel, backend sur un serveur dédié).
-  Pour l'utiliser, il suffit de renseigner `NEXT_PUBLIC_API_URL` dans le
-  frontend (voir plus bas) — aucune autre modification n'est nécessaire.
-- Le **ml-service** apporte la partie **Intelligence Artificielle** : un
-  système de recommandation de films ("vous aimerez aussi...") entraîné sur un
-  dataset de 40 films. Le backend (Express ou Next.js) l'appelle en HTTP ; si
-  le service ML est indisponible, un repli automatique par genre prend le relais.
 
 ---
 
-## 2. Ce qui a été corrigé dans le projet d'origine
+#  Objectifs du projet
 
-| # | Bug | Correction |
-|---|-----|------------|
-| 1 | `pages/api/reservation.js` contenait un **composant React** (JSX, hooks) alors qu'il se trouvait dans `pages/api` → Next.js essaie de le traiter comme une route API et le **build plantait**. | Fichier supprimé (la fonctionnalité existait déjà, correctement, dans `pages/select-seats/[id].js`). |
-| 2 | Le champ `isPaid` n'existait pas dans le schéma Mongoose `Reservation` → la mise à jour du paiement (`PUT /api/reservations/:id`) était **silencieusement ignorée**. | Champ `isPaid: Boolean` ajouté au modèle. |
-| 3 | Aucune vérification des **sièges déjà réservés** : deux clients pouvaient réserver le même siège pour la même séance. | Vérification des conflits de sièges avant la création d'une réservation (retourne une erreur 409 explicite). |
-| 4 | La déconnexion (`Header.js`) ne supprimait **pas le token JWT du `localStorage`** → l'utilisateur restait connecté après un rafraîchissement de page. | `localStorage.removeItem('token')` ajouté à la fonction `logout`. |
-| 5 | La page d'accueil affichait une carte "Film populaire" vide quand l'API retournait une erreur 404. | Vérification de `res.ok` avant de mettre à jour l'état. |
-| 6 | Le fichier de seed (`pages/api/seed.js`) ne créait que des films avec un titre et une image → pas de genre, description, prix, horaires. De nombreuses fonctionnalités (film populaire, réservation, IA) ne pouvaient pas être testées correctement. | Jeu de données de démonstration complet (genre, description, acteurs, horaires, prix, note). |
-| 7 | Les routes de création de réservation n'étaient pas protégées et n'associaient jamais la réservation à l'utilisateur connecté. | Ajout d'une vérification JWT optionnelle qui lie `userId` à la réservation quand l'utilisateur est authentifié. |
-| 8 | Le compteur `vues` du modèle `Film` n'était jamais incrémenté (bien que présent dans le schéma). | `GET /api/films/:id` incrémente maintenant `vues` à chaque consultation (utilisé aussi par le module IA/statistiques). |
-| 9 | Pas de recherche/pagination côté serveur sur `/api/films` (tout se faisait en mémoire côté client). | Ajout de `?search=&genre=&page=&limit=`. |
+Les objectifs principaux de CineDream sont :
+
+- Faciliter la recherche et la découverte de films
+- Fournir des recommandations personnalisées
+- Exploiter l'intelligence artificielle pour améliorer l'expérience utilisateur
+- Mettre en place une architecture Full Stack moderne
+- Assurer une communication efficace entre Frontend, Backend et IA
+
 
 ---
 
-## 3. Installation rapide (les 3 briques)
+# Architecture générale
 
-### Prérequis
-- Node.js ≥ 18
-- Python ≥ 3.10
-- MongoDB (local ou Atlas)
+Le projet est divisé en trois modules principaux :
 
-### 3.1 Frontend (Next.js)
+```
+CineDream
+│
+├── frontend
+│
+├── backend
+│
+└── ml-service
+```
+
+---
+
+#  Frontend - Application Web
+
+## Technologies utilisées
+
+- Next.js 15
+- React.js
+- JavaScript / TypeScript
+- Tailwind CSS
+- Axios
+- Next Router
+
+
+## Rôle du Frontend
+
+Le frontend représente l'interface utilisateur.
+
+Il permet :
+
+- L'inscription et connexion des utilisateurs
+- La navigation dans l'application
+- L'affichage des films
+- La recherche
+- L'affichage des détails d'un film
+- L'affichage des recommandations IA
+- La gestion des favoris
+
+
+## Pages principales
+
+###  Page d'accueil
+
+Affichage :
+
+- Films populaires
+- Films recommandés
+- Films récents
+- Catégories
+
+
+###  Recherche
+
+Permet :
+
+- Recherche par titre
+- Recherche par genre
+- Filtrage des films
+
+
+###  Détails d'un film
+
+Affiche :
+
+- Titre
+- Image
+- Description
+- Genre
+- Date de sortie
+- Note
+- Films similaires
+
+
+###  Espace utilisateur
+
+Fonctionnalités :
+
+- Profil utilisateur
+- Favoris
+- Historique
+- Recommandations personnalisées
+
+
+---
+
+#  Backend - API REST
+
+## Technologies utilisées
+
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JWT
+
+
+## Rôle du Backend
+
+Le backend assure :
+
+- La logique métier
+- La gestion des utilisateurs
+- La communication avec MongoDB
+- La gestion des films
+- L'authentification
+- La communication avec le service IA
+
+
+---
+
+# API disponibles
+
+## Authentification
+
+### Inscription
+
+```
+POST /api/auth/register
+```
+
+Permet de créer un nouveau compte.
+
+
+### Connexion
+
+```
+POST /api/auth/login
+```
+
+Retourne un token JWT.
+
+
+---
+
+## Films
+
+### Obtenir tous les films
+
+```
+GET /api/films
+```
+
+
+### Films populaires
+
+```
+GET /api/films/populaire
+```
+
+
+### Détails d'un film
+
+```
+GET /api/films/:id
+```
+
+
+### Ajouter un film
+
+```
+POST /api/films
+```
+
+
+### Modifier un film
+
+```
+PUT /api/films/:id
+```
+
+
+### Supprimer un film
+
+```
+DELETE /api/films/:id
+```
+
+
+---
+
+#  Base de données MongoDB
+
+## Choix de MongoDB
+
+MongoDB est utilisé car :
+
+- Structure flexible
+- Adapté aux applications modernes
+- Gestion facile des données complexes
+- Bonne intégration avec Node.js
+
+
+---
+
+# Structure de la base de données
+
+
+## Collection Users
+
+Stocke les informations utilisateurs.
+
+
+Exemple :
+
+```json
+{
+ "_id": "12345",
+ "name": "User",
+ "email": "user@gmail.com",
+ "password": "hashed_password",
+ "role": "user",
+ "favorites": []
+}
+```
+
+
+Champs :
+
+| Champ | Type | Description |
+|-|-|-|
+| _id | ObjectId | Identifiant unique |
+| name | String | Nom utilisateur |
+| email | String | Email |
+| password | String | Mot de passe crypté |
+| role | String | user/admin |
+| favorites | Array | Films favoris |
+
+
+---
+
+# Collection Films
+
+
+Stocke les informations des films.
+
+
+Exemple :
+
+```json
+{
+"title":"Interstellar",
+"genre":["Science Fiction"],
+"year":2014,
+"rating":8.7,
+"description":"Film de science fiction",
+"poster":"image.jpg"
+}
+```
+
+
+Champs :
+
+| Champ | Type | Description |
+|-|-|-|
+| title | String | Nom du film |
+| description | String | Résumé |
+| genre | Array | Genres |
+| year | Number | Année |
+| rating | Number | Note |
+| poster | String | Affiche |
+
+
+---
+
+# Collection Ratings
+
+
+Stocke les évaluations utilisateurs.
+
+
+```json
+{
+"userId":"123",
+"filmId":"456",
+"rating":5
+}
+```
+
+
+---
+
+# Collection Favorites
+
+
+Stocke les films favoris.
+
+
+```json
+{
+"userId":"123",
+"filmId":"456"
+}
+```
+
+
+---
+
+# Partie Intelligence Artificielle (Machine Learning)
+
+
+## Objectif
+
+La partie IA permet de recommander des films adaptés aux préférences des utilisateurs.
+
+
+Le système analyse les caractéristiques des films afin de trouver les films similaires.
+
+
+---
+
+# Technologies IA utilisées
+
+- Python
+- Flask
+- Pandas
+- NumPy
+- Scikit-learn
+
+
+---
+
+# Fonctionnement du système de recommandation
+
+
+## Étape 1 : Collecte des données
+
+Les données utilisées :
+
+- Titre
+- Genre
+- Description
+- Note
+- Catégorie
+
+
+---
+
+## Étape 2 : Prétraitement
+
+
+Les données sont nettoyées :
+
+- Suppression des valeurs manquantes
+- Normalisation
+- Transformation des textes
+
+
+---
+
+## Étape 3 : Extraction des caractéristiques
+
+
+Le texte des films est transformé en vecteurs numériques grâce à :
+
+```
+TF-IDF Vectorizer
+```
+
+
+Cela permet au modèle de comparer les films.
+
+
+---
+
+## Étape 4 : Calcul de similarité
+
+
+Le modèle utilise :
+
+```
+Cosine Similarity
+```
+
+
+pour mesurer la ressemblance entre les films.
+
+
+Exemple :
+
+```
+Film A
+ |
+ | Similarité 90%
+ |
+Film B
+```
+
+
+Le système retourne les films ayant le score de similarité le plus élevé.
+
+
+---
+
+# Service ML Flask
+
+
+Le service IA fonctionne indépendamment.
+
+
+Structure :
+
+```
+ml-service
+
+│
+├── app.py
+│
+├── model.py
+│
+├── recommender.py
+│
+├── dataset/
+│
+└── requirements.txt
+```
+
+
+---
+
+# API Machine Learning
+
+
+## Obtenir des recommandations
+
+
+```
+GET /recommend/:movie_id
+```
+
+
+Retour :
+
+```json
+[
+ {
+  "title":"Film similaire",
+  "similarity":0.92
+ }
+]
+```
+
+
+---
+
+#  Communication entre les modules
+
+
+## Flux général
+
+
+1. L'utilisateur ouvre CineDream
+
+↓
+
+2. Le Frontend demande les films au Backend
+
+↓
+
+3. Le Backend récupère les données MongoDB
+
+↓
+
+4. Le Backend demande des recommandations au service IA
+
+↓
+
+5. Le service IA analyse les données
+
+↓
+
+6. Les recommandations sont retournées à l'utilisateur
+
+
+---
+
+#  Organisation complète du projet
+
+
+```
+CineDream
+
+│
+├── frontend
+│
+│   ├── pages
+│   ├── components
+│   ├── public
+│   ├── styles
+│   ├── models
+│   └── package.json
+│
+│
+├── backend
+│
+│   ├── routes
+│   ├── controllers
+│   ├── models
+│   ├── middleware
+│   ├── config
+│   └── server.js
+│
+│
+└── ml-service
+    │
+    ├── app.py
+    ├── recommender.py
+    ├── model.py
+    ├── dataset
+    └── requirements.txt
+```
+
+---
+
+#  Installation du projet
+
+
+## Pré-requis
+
+Installer :
+
+- Node.js
+- npm
+- Python 3
+- MongoDB
+
+
+---
+
+# Installation Frontend
+
 
 ```bash
 cd frontend
-cp .env.example .env.local     # puis éditez MONGODB_URI / JWT_SECRET_KEY
+
 npm install
+
 npm run dev
 ```
-➡ http://localhost:3000
 
-Pour peupler la base avec des films de démonstration, visitez une fois :
-`http://localhost:3000/api/seed`
 
-### 3.2 Backend (Node.js / Express) — optionnel, pour l'architecture "pro"
+Disponible :
+
+```
+http://localhost:3000
+```
+
+
+---
+
+# Installation Backend
+
 
 ```bash
 cd backend
-cp .env.example .env
+
 npm install
-npm run seed     # (optionnel) peuple la base
+
 npm run dev
 ```
-➡ http://localhost:5000
 
-Pour que le frontend utilise ce backend au lieu de ses routes internes,
-ajoutez dans `frontend/.env.local` :
+
+API :
+
 ```
-NEXT_PUBLIC_API_URL=http://localhost:5000
+http://localhost:5000
 ```
 
-### 3.3 Micro-service IA (Python / Flask)
+
+---
+
+# Installation Service IA
+
 
 ```bash
 cd ml-service
-python3 -m venv venv && source venv/bin/activate
+
+python -m venv venv
+
+venv\Scripts\activate
+
 pip install -r requirements.txt
+
 python app.py
 ```
-➡ http://localhost:8000
 
-Le dataset (`ml-service/data/movies_dataset.csv`, 40 films) est déjà fourni et
-prêt à l'emploi ; `python generate_dataset.py` permet de le régénérer.
 
----
+Service :
 
-## 4. Technologies utilisées
+```
+http://localhost:5001
+```
 
-| Domaine        | Technologies |
-|----------------|--------------|
-| Frontend       | Next.js 15, React 19, Jotai (state), React Hook Form + Yup, CSS Modules |
-| Backend        | Node.js, Express, Mongoose, JWT, bcryptjs, Helmet, CORS, express-rate-limit |
-| Base de données| MongoDB |
-| IA / Machine Learning | Python, scikit-learn (TF-IDF + similarité cosinus), pandas, Flask |
-| Sécurité       | Hachage bcrypt, JWT, Helmet, rate limiting |
 
 ---
 
-## 5. Le module Intelligence Artificielle
+# Variables d'environnement
 
-Le micro-service `ml-service` implémente un **système de recommandation de
-films par filtrage basé sur le contenu (content-based filtering)** :
 
-1. Chaque film est décrit par un texte (genre + description + acteurs).
-2. Ces textes sont transformés en vecteurs numériques avec **TF-IDF**.
-3. La **similarité cosinus** entre chaque paire de films est calculée.
-4. Pour un film donné, les films les plus proches dans cet espace vectoriel
-   sont renvoyés comme recommandations.
+## Frontend
 
-Cette approche a été choisie plutôt qu'un modèle de deep learning car elle est
-**rapide, explicable, et parfaitement adaptée à un dataset de taille modeste**
-— un choix pragmatique et pertinent pour ce type de projet.
+`.env.local`
 
-Sur le site, la recommandation apparaît sur la page de détail d'un film,
-sous la section **"🤖 Vous aimerez peut-être aussi"**.
+```
+MONGODB_URI=your_database_url
+NEXT_PUBLIC_API_URL=http://localhost:5000
+```
 
-👉 Détails complets : [`ml-service/README.md`](./ml-service/README.md)
 
----
+## Backend
 
-## 6. Le dataset fourni
+`.env`
 
-Fichier : [`ml-service/data/movies_dataset.csv`](./ml-service/data/movies_dataset.csv)
+```
+PORT=5000
 
-40 films, 10 colonnes : `id, titre, genre, description, acteurs, dateSortie,
-prixTicket, note, duree_min, langue`. Les résumés sont rédigés de façon
-originale (une phrase courte), afin de ne reprendre aucun texte protégé
-(synopsis officiels, fiches presse, etc.). 10 genres sont couverts (Action,
-Science-Fiction, Drame, Comédie, Animation, Horreur, Romance, Thriller,
-Fantastique, Aventure), ce qui permet au moteur de recommandation de bien
-différencier les familles de films.
+MONGODB_URI=your_database_url
+
+JWT_SECRET=secret_key
+```
+
 
 ---
 
-## 7. Pistes d'amélioration (roadmap)
+#  Sécurité
 
-- Générer le dataset ML directement depuis MongoDB (au lieu d'un CSV
-  autonome), pour que l'IA s'entraîne sur les films réellement en base.
-- Ajouter un vrai historique de visionnage par utilisateur pour passer à une
-  recommandation **hybride** (contenu + filtrage collaboratif).
-- Paiement réel via Stripe/PayPal (le formulaire de paiement actuel est une
-  simulation pédagogique, sans traitement de carte réel).
-- Interface d'administration (CRUD films) côté frontend, en s'appuyant sur les
-  routes déjà protégées par le rôle `admin` côté backend.
-- Tests automatisés (Jest pour le backend, pytest pour le ml-service).
-- Dockerisation des 3 services avec `docker-compose.yml`.
+Le projet utilise :
+
+- JWT Authentication
+- Hashage des mots de passe
+- Validation des données
+- Variables d'environnement
+- Protection des routes
+
 
 ---
 
-## 8. Sécurité — à faire avant toute mise en production
+#  Améliorations futures
 
-- Remplacer `JWT_SECRET_KEY` par une valeur secrète forte et unique (ne
-  jamais committer `.env`/`.env.local` — déjà exclus par `.gitignore`).
-- Restreindre `CORS_ORIGIN` au(x) domaine(s) réel(s) du frontend.
-- Utiliser HTTPS partout en production.
-- Ajouter une validation stricte des entrées utilisateur (ex: `zod`/`yup`
-  côté backend, pas seulement côté frontend).
+Possibilités d'évolution :
+
+- Deep Learning pour recommandations avancées
+- Système de chat intelligent
+- Application mobile
+- Notifications personnalisées
+- Historique avancé
+- Analyse comportementale utilisateur
+
 
 ---
 
-## Auteur / Contexte
+#  Auteur
 
-Projet pédagogique de réservation de cinéma, restructuré en architecture
-full-stack professionnelle (frontend / backend / IA découplés) avec
-corrections de bugs et documentation complète.
+Projet réalisé dans le cadre d'un projet Full Stack & Intelligence Artificielle.
+
+
+
