@@ -1,0 +1,87 @@
+/* styles/SeatSelection.module.css */
+
+.container {
+    text-align: center;
+    padding: 40px;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to right, #1f1c2c, #928dab);
+    color: #f1f1f1;
+    min-height: 100vh;
+  }
+  
+  .h1 {
+    margin-bottom: 30px;
+    font-size: 32px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+  
+  .seatLayout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 30px 0;
+    gap: 12px;
+  }
+  
+  .row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+  
+  .seat {
+    width: 42px;
+    height: 42px;
+    background: #ffe066;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: #333;
+    border: 2px solid transparent;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  
+  .seat:hover {
+    transform: translateY(-4px);
+    box-shadow: 0px 6px 12px rgba(255, 224, 102, 0.4);
+    border-color: #ffd43b;
+  }
+  
+  .selected {
+    background-color: #ffa94d;
+    color: #fff;
+    border-color: #ff922b;
+  }
+  
+  .actions {
+    margin-top: 50px;
+    display: flex;
+    justify-content: center;
+  }
+  
+  .button {
+    padding: 12px 28px;
+    background-color: #ff922b;
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 500;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    box-shadow: 0px 8px 16px rgba(255, 146, 43, 0.3);
+  }
+  
+  .button:hover {
+    background-color: #ff7f11;
+  }
+  
+  .button:active {
+    transform: scale(0.97);
+  }
+  

@@ -1,0 +1,90 @@
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 4rem 1rem;
+    background-color: #111; /* Fond sombre */
+    min-height: 100vh;
+  }
+  
+  .form {
+    background-color: #1c1c1c; /* Fond gris foncé */
+    padding: 3rem 2rem;
+    border-radius: 12px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.7); /* Ombre douce */
+    max-width: 400px;
+    width: 100%;
+    color: #fff;
+  }
+  
+  .form h2 {
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #fff; /* Texte blanc pour l'en-tête */
+  }
+  
+  .input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 1.5rem;
+    background-color: #333; /* Fond gris foncé pour les champs */
+    color: #fff; /* Texte blanc dans les champs */
+    border: 1px solid #444; /* Bordure gris clair */
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border 0.3s ease;
+  }
+  
+  .input:focus {
+    outline: none;
+    border-color: #e50914; /* Bordure rouge lors de la sélection */
+  }
+  
+  .button {
+    width: 100%;
+    padding: 12px;
+    background-color: #e50914; /* Bouton rouge vif */
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  
+  .button:hover {
+    background-color: #b20710; /* Bouton rouge plus foncé lors du survol */
+  }
+  
+  .error {
+    color: #ff4d4d; /* Texte d'erreur rouge */
+    margin-bottom: 1rem;
+    text-align: center;
+    font-weight: bold;
+  }
+  
+  .success {
+    color: #28a745; /* Texte de succès vert */
+    margin-bottom: 1rem;
+    text-align: center;
+    font-weight: bold;
+  }
+  
+  .link {
+    text-align: center;
+    margin-top: 1.5rem;
+  }
+  
+  .link a {
+    color: #e50914; /* Lien rouge vif */
+    text-decoration: none;
+    font-weight: bold;
+  }
+  
+  .link a:hover {
+    text-decoration: underline; /* Souligner le lien au survol */
+  }
+  

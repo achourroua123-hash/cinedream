@@ -1,0 +1,73 @@
+.footer {
+    background-color: #1e1e1e;
+    color: #f1f1f1;
+    padding: 40px 20px 20px;
+    font-family: 'Segoe UI', sans-serif;
+  }
+  
+  .container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 20px;
+    max-width: 1200px;
+    margin: auto;
+  }
+  
+  .brand h2 {
+    font-size: 1.8rem;
+    color: #e50914;
+    margin-bottom: 5px;
+  }
+  
+  .brand p {
+    font-size: 0.9rem;
+    color: #ccc;
+  }
+  
+  .info p {
+    margin: 5px 0;
+    font-size: 0.9rem;
+  }
+  
+  .icon {
+    margin-right: 8px;
+    color: #e50914;
+  }
+  
+  .links {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .links a {
+    text-decoration: none;
+    color: #ccc;
+    margin: 5px 0;
+    transition: color 0.3s ease;
+  }
+  
+  .links a:hover {
+    color: #fff;
+  }
+  
+  .social a {
+    margin-right: 15px;
+    font-size: 1.4rem;
+    color: #ccc;
+    transition: color 0.3s ease;
+  }
+  
+  .social a:hover {
+    color: #e50914;
+  }
+  
+  .copy {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 0.8rem;
+    color: #888;
+    border-top: 1px solid #333;
+    padding-top: 15px;
+  }
+  

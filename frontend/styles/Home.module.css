@@ -1,0 +1,119 @@
+/* Style global pour la page */
+.page {
+  padding: 2rem;
+  background: linear-gradient(to bottom, #141414, #1f1f1f);
+  min-height: 100vh;
+  font-family: 'Segoe UI', sans-serif;
+  color: #fff;
+}
+
+/* Style pour le titre de la page */
+.title {
+  text-align: center;
+  font-size: 2.5rem;
+  margin-bottom: 2rem;
+  color: #e50914;
+  letter-spacing: 1px;
+}
+
+/* Conteneur de recherche avec icône */
+.searchWrapper {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto 20px;
+}
+
+/* Style du champ de recherche */
+.searchInput {
+  padding: 10px 40px 10px 10px; /* Padding à gauche pour l'icône */
+  font-size: 1rem;
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background-color: #f4f4f4;
+}
+
+/* Style de l'icône de recherche */
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  font-size: 1.2rem;
+  color: #333;
+}
+
+/* Conteneur des films */
+.filmContainer {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2rem;
+  padding: 1rem;
+}
+
+/* Style de la carte de film */
+.filmCard {
+  background-color: #2c2c2c;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+
+.filmCard:hover {
+  transform: scale(1.03);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* Style pour l'image de la carte de film */
+.filmCard img {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  transition: opacity 0.3s ease;
+}
+
+/* Style pour le contenu de la carte de film */
+.filmCardContent {
+  padding: 1rem;
+  text-align: center;
+}
+
+/* Style pour le titre et la description du film */
+.filmCard h2 {
+  font-size: 1.3rem;
+  color: #fff;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.filmCard p {
+  font-size: 0.9rem;
+  color: #bbb;
+  line-height: 1.4;
+}
+
+/* Media queries pour rendre la mise en page responsive */
+@media (max-width: 768px) {
+  .filmContainer {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .filmContainer {
+    grid-template-columns: 1fr;
+  }
+
+  .filmCard img {
+    height: 220px;
+  }
+
+  .title {
+    font-size: 2rem;
+  }
+}
